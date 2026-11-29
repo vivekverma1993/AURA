@@ -1,0 +1,6 @@
+// Edit these (or create Config/Signing.local.xcconfig, which is git-ignored) before installing on a device.
+// DEVELOPMENT_TEAM: your Personal Team ID (Xcode > Settings > Accounts > select team > shown in Signing & Capabilities).
+// AURA_BUNDLE_PREFIX: must be globally unique for a free account, e.g. com.yourname.
+AURA_BUNDLE_PREFIX = com.example.personal
+DEVELOPMENT_TEAM =
+#include? "Signing.local.xcconfig"

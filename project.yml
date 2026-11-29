@@ -1,0 +1,107 @@
+name: Aura
+options:
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+configs:
+  Debug: debug
+  Release: release
+  Debug-AppGroup: debug
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
+  Debug-AppGroup: Config/Signing.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+  configs:
+    Debug-AppGroup:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG APP_GROUP"
+targets:
+  Aura:
+    type: application
+    platform: iOS
+    sources:
+      - path: Aura
+        excludes: ["*.entitlements"]
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(AURA_BUNDLE_PREFIX).aura
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Aura/Info.plist
+      configs:
+        Debug-AppGroup:
+          CODE_SIGN_ENTITLEMENTS: Aura/Aura.AppGroup.entitlements
+    dependencies:
+      - target: AuraWidgets
+  AuraWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: WidgetExtension
+        excludes: ["*.entitlements"]
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(AURA_BUNDLE_PREFIX).aura.widgets
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: WidgetExtension/Info.plist
+        SKIP_INSTALL: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET_EXTENSION"
+      configs:
+        Debug-AppGroup:
+          CODE_SIGN_ENTITLEMENTS: WidgetExtension/AuraWidgets.AppGroup.entitlements
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG APP_GROUP WIDGET_EXTENSION"
+  AuraTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Aura
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: $(AURA_BUNDLE_PREFIX).aura.tests
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Aura.app/Aura
+        BUNDLE_LOADER: $(TEST_HOST)
+  AuraUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Aura
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: $(AURA_BUNDLE_PREFIX).aura.uitests
+        TEST_TARGET_NAME: Aura
+schemes:
+  Aura:
+    build:
+      targets:
+        Aura: all
+        AuraWidgets: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [AuraTests, AuraUITests]
+  Aura-AppGroup:
+    build:
+      targets:
+        Aura: all
+        AuraWidgets: all
+    run:
+      config: Debug-AppGroup
+    test:
+      config: Debug-AppGroup
+      targets: [AuraTests]

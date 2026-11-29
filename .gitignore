@@ -1,0 +1,9 @@
+.DS_Store
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+Config/Signing.local.xcconfig
+Aura.xcodeproj/project.xcworkspace/xcuserdata
+build-ag/
+build-dev/
